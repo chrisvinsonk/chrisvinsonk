@@ -1,0 +1,25 @@
+name: Daily heartbeat
+on:
+  schedule:
+    - cron: "17 6 * * *"
+    - cron: "17 18 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  heartbeat:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Append a heartbeat line
+        run: |
+          mkdir -p activity
+          echo "$(date -u +%Y-%m-%dT%H:%MZ)" >> activity/heartbeat.log
+          tail -n 60 activity/heartbeat.log > activity/tmp && mv activity/tmp activity/heartbeat.log
+      - name: Commit as me
+        run: |
+          git config user.name "Chris Vinson Kunnankada"
+          git config user.email "95473156+chrisvinsonk@users.noreply.github.com"
+          git add activity
+          git commit -m "chore: heartbeat $(date -u +%F)"
+          git push
